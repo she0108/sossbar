@@ -1,3 +1,15 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
 reviews:
+  # PR 본문은 템플릿대로 두고 요약은 댓글에 남긴다
+  high_level_summary_in_walkthrough: true
   auto_review:
-    enabled: false
+    # develop 외의 브랜치로 가는 PR도 리뷰한다
+    base_branches: ['.*']
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - '**/CLAUDE.md'
+      - .claude/references/folder-architecture.md
+      - .claude/skills/frontend-design-principles/SKILL.md
+      - docs/coding-convention.md
