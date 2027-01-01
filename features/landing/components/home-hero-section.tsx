@@ -7,7 +7,6 @@ import { ProtectedLink } from '@/shared/components/protected-link';
 import { cn } from '@/shared/lib/cn';
 
 import { HomeProfileButton } from './home-profile-button';
-import { HomeReveal } from './home-reveal';
 
 const MOBILE_ROLE_POINTERS = [
   {
@@ -79,7 +78,7 @@ export const HomeHeroSection = () => {
   return (
     <PageContainer className="py-margin-xxl flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-6">
       <div className="flex w-full flex-1 flex-col items-center gap-6 text-center lg:items-start lg:gap-10 lg:pr-6 lg:text-left">
-        <HomeReveal className="flex w-full max-w-[544px] flex-col gap-4">
+        <div className="flex w-full max-w-[544px] flex-col gap-4">
           <h1 className="text-display-sm lg:text-display-base text-text-basic leading-normal font-bold">
             본인의 소프트스킬,
             <br />
@@ -91,9 +90,9 @@ export const HomeHeroSection = () => {
             <br className="hidden lg:inline" />
             소프트스킬을 증명하고 원하는 팀에 합류하세요.
           </p>
-        </HomeReveal>
+        </div>
 
-        <HomeReveal className="flex w-full flex-col items-center gap-4 lg:items-start" delay={0.1}>
+        <div className="flex w-full flex-col items-center gap-4 lg:items-start">
           <div className="flex w-full max-w-[350px] flex-col gap-4 sm:max-w-none sm:flex-row sm:items-center lg:justify-start">
             <Button asChild variant="primary" size="large" className="w-full sm:w-auto">
               <ProtectedLink href="/projects">프로젝트 생성하기</ProtectedLink>
@@ -115,10 +114,10 @@ export const HomeHeroSection = () => {
           </div>
 
           <HomeHeroMobileRolePointers />
-        </HomeReveal>
+        </div>
       </div>
 
-      <HomeReveal className="relative hidden h-[440px] w-full max-w-[588px] flex-1 lg:block" delay={0.1}>
+      <div className="relative hidden h-[440px] w-full max-w-[588px] flex-1 lg:block">
         <Image
           src="/home-renewal/hero-role-pointers.svg"
           alt=""
@@ -127,7 +126,7 @@ export const HomeHeroSection = () => {
           priority
           sizes="588px"
         />
-      </HomeReveal>
+      </div>
     </PageContainer>
   );
 };
