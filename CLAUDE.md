@@ -82,15 +82,13 @@ Conventional Commits. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
 
 반드시 `.github/ISSUE_TEMPLATE/` 템플릿 중 가장 적절한 것을 선택한다.
 
-| 템플릿                | 사용 시점                                 |
-| --------------------- | ----------------------------------------- |
-| `feature_request.yml` | 새 기능, 새 페이지, 신규 도구/인프라 추가 |
-| `enhancement.yml`     | 기존 기능 개선, 성능 향상                 |
-| `refactor.yml`        | 코드 구조 개선, 기술 부채 해소            |
-| `hotfix.yml`          | 프로덕션 긴급 버그 수정                   |
+| 템플릿     | 사용 시점                            |
+| ---------- | ------------------------------------ |
+| `task.yml` | 기능 추가, 개선, 리팩토링, 설정 변경 |
+| `bug.yml`  | 잘못 동작하는 것 (긴급 수정 포함)    |
 
 ```bash
-gh issue create --title "[type] 제목" --label "레이블" --body "..."
+gh issue create --title "[type] 제목" --body "..."
 ```
 
 ### 브랜치 생성
