@@ -12,6 +12,7 @@ import { GoogleAnalytics } from '@/shared/components/google-analytics';
 import { GoogleAnalyticsPageView } from '@/shared/components/google-analytics-page-view';
 import { Header } from '@/shared/components/header/header';
 import { getQueryClient } from '@/shared/lib/get-query-client';
+import { getSiteOrigin } from '@/shared/lib/get-site-origin';
 import { QueryProvider } from '@/shared/providers/query-provider';
 
 import type { Metadata } from 'next';
@@ -20,7 +21,7 @@ import { LayoutClient } from './layout-client';
 
 import '@/styles/globals.css';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sossbar.com';
+const siteUrl = getSiteOrigin();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
