@@ -1,0 +1,23 @@
+name: '🛠️ 작업'
+description: '기능 추가, 개선, 리팩토링, 설정 변경'
+title: '[feat] '
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: '문제'
+      description: '지금 무엇이 불편하거나 부족한가요? 측정한 값이 있으면 함께 적어주세요.'
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: '할 일'
+      placeholder: '- [ ] '
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: '완료 기준'
+      description: '무엇을 확인하면 끝난 건가요?'
