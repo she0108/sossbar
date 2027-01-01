@@ -1,15 +1,16 @@
 'use client';
 
-import { Dialog } from 'radix-ui';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Dialog, Popover } from 'radix-ui';
 import { useState } from 'react';
 
 import { XIcon } from '@/shared/assets/icons';
 import { DialogAnimatedPortal } from '@/shared/components/dialog';
-import { Dropdown } from '@/shared/components/dropdown';
+import { useIsDesktop } from '@/shared/hooks/use-is-desktop';
 import { cn } from '@/shared/lib/cn';
 
 import { BellFilled } from './bell-filled';
-import { NotificationDropdownContent } from './notification-dropdown-content';
+import { NotificationPopoverContent } from './notification-popover-content';
 import { useNotificationActions, useNotifications, useUnreadCount } from '../notification.hooks';
 
 type NotificationBellProps = {
@@ -17,91 +18,91 @@ type NotificationBellProps = {
 };
 
 export const NotificationBell = ({ className }: NotificationBellProps) => {
-  const { data: notifications = [], refetch } = useNotifications();
+  const isDesktop = useIsDesktop();
+  const shouldReduceMotion = useReducedMotion();
+  const [isOpen, setIsOpen] = useState(false);
+  const { data: notifications, isError, refetch } = useNotifications(isOpen);
   const { data: unreadCount = 0 } = useUnreadCount();
   const { markAllRead, markRead } = useNotificationActions();
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const handleOpenChange = (open: boolean) => {
-    if (open) {
-      refetch();
-    }
-  };
-
-  const triggerClassName = cn(
-    'inline-flex size-11 items-center justify-center rounded-lg outline-none lg:size-10',
-    'hover:bg-surface-gray-subtler focus-visible:ring-border-primary focus-visible:ring-2',
-    className,
+  const bellButton = (
+    <button
+      type="button"
+      aria-label={unreadCount > 0 ? `알림 ${unreadCount}건` : '알림'}
+      className={cn(
+        'inline-flex size-11 items-center justify-center rounded-lg outline-none lg:size-10',
+        'hover:bg-surface-gray-subtler focus-visible:ring-border-primary focus-visible:ring-2',
+        className,
+      )}
+    >
+      <BellFilled unreadCount={unreadCount} />
+    </button>
   );
 
-  const ariaLabel = unreadCount > 0 ? `알림 ${unreadCount}건` : '알림';
+  const content = (
+    <NotificationPopoverContent
+      notifications={notifications}
+      isError={isError}
+      onRetry={() => refetch()}
+      onMarkAllRead={() => markAllRead.mutate()}
+      onSelectNotification={(notificationId) => markRead.mutate(notificationId)}
+    />
+  );
 
+  if (isDesktop) {
+    return (
+      <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+        <Popover.Trigger asChild>{bellButton}</Popover.Trigger>
+        <AnimatePresence>
+          {isOpen ? (
+            <Popover.Portal forceMount>
+              <Popover.Content
+                forceMount
+                align="end"
+                sideOffset={8}
+                collisionPadding={16}
+                aria-label="알림"
+                className="z-50 outline-none"
+              >
+                <motion.div
+                  className="bg-surface-white border-border-gray-light flex w-[360px] flex-col overflow-hidden rounded-xl border shadow-[0px_8px_24px_0px_rgba(0,0,0,0.12)]"
+                  style={{ transformOrigin: 'var(--radix-popover-content-transform-origin)' }}
+                  initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {content}
+                </motion.div>
+              </Popover.Content>
+            </Popover.Portal>
+          ) : null}
+        </AnimatePresence>
+      </Popover.Root>
+    );
+  }
+
+  // 모바일은 화면 전체를 덮으므로 포커스와 스크롤을 가두는 Dialog를 쓴다
   return (
-    <>
-      <div className="hidden lg:block">
-        <Dropdown.Root onOpenChange={handleOpenChange}>
-          <Dropdown.Trigger type="button" className={triggerClassName} aria-label={ariaLabel}>
-            <BellFilled unreadCount={unreadCount} />
-          </Dropdown.Trigger>
-          <Dropdown.Content
-            align="end"
-            sideOffset={8}
-            collisionPadding={16}
-            className="border-0 bg-transparent p-0 shadow-none"
+    <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog.Trigger asChild>{bellButton}</Dialog.Trigger>
+      <DialogAnimatedPortal
+        open={isOpen}
+        overlayClassName="bg-surface-white"
+        className="bg-surface-white fixed top-1/2 left-1/2 z-50 flex h-dvh w-screen flex-col outline-none"
+        aria-describedby={undefined}
+      >
+        <div className="border-divider-gray-light flex h-[61px] shrink-0 items-center justify-between border-b px-5">
+          <Dialog.Title className="text-body-base text-text-basic font-bold">알림</Dialog.Title>
+          <Dialog.Close
+            aria-label="닫기"
+            className="hover:bg-surface-gray-subtler focus-visible:ring-border-primary inline-flex size-11 items-center justify-center rounded-lg outline-none focus-visible:ring-2"
           >
-            <NotificationDropdownContent
-              notifications={notifications}
-              onMarkAllRead={() => markAllRead.mutate()}
-              onSelectNotification={(notificationId) => markRead.mutate(notificationId)}
-            />
-          </Dropdown.Content>
-        </Dropdown.Root>
-      </div>
-
-      <div className="lg:hidden">
-        <button
-          type="button"
-          className={triggerClassName}
-          aria-label={ariaLabel}
-          onClick={() => {
-            setIsMobileOpen(true);
-            refetch();
-          }}
-        >
-          <BellFilled unreadCount={unreadCount} />
-        </button>
-
-        <Dialog.Root
-          open={isMobileOpen}
-          onOpenChange={(open) => {
-            setIsMobileOpen(open);
-            handleOpenChange(open);
-          }}
-        >
-          <DialogAnimatedPortal
-            open={isMobileOpen}
-            overlayClassName="z-40 bg-white"
-            className="fixed top-1/2 left-1/2 z-40 flex h-dvh w-screen max-w-none flex-col rounded-none border-0 bg-white p-0"
-          >
-            <div className="border-divider-gray-light flex h-[61px] shrink-0 items-center justify-between border-b bg-white/50 px-5 backdrop-blur-[5px]">
-              <Dialog.Title className="text-body-base text-text-basic font-bold">알림</Dialog.Title>
-              <Dialog.Close className="hover:bg-surface-gray-subtler focus-visible:ring-border-primary inline-flex size-11 items-center justify-center rounded-lg outline-none focus-visible:ring-2">
-                <XIcon width={24} height={24} />
-              </Dialog.Close>
-            </div>
-            <Dialog.Description className="sr-only">알림 목록</Dialog.Description>
-            <div className="min-h-0 flex-1 overflow-y-auto bg-white">
-              <NotificationDropdownContent
-                notifications={notifications}
-                onMarkAllRead={() => markAllRead.mutate()}
-                onSelectNotification={(notificationId) => markRead.mutate(notificationId)}
-                showHeader={false}
-                className="w-full max-w-none rounded-none border-0 shadow-none"
-              />
-            </div>
-          </DialogAnimatedPortal>
-        </Dialog.Root>
-      </div>
-    </>
+            <XIcon width={24} height={24} />
+          </Dialog.Close>
+        </div>
+        {content}
+      </DialogAnimatedPortal>
+    </Dialog.Root>
   );
 };

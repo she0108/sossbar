@@ -3,26 +3,15 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { Popover as PopoverPrimitive } from 'radix-ui';
-import { forwardRef, useEffect, useSyncExternalStore } from 'react';
+import { forwardRef, useEffect } from 'react';
 
 import { ArrowLeftIcon, ArrowRightIcon, CalendarIcon } from '@/shared/assets/icons';
+import { useIsDesktop } from '@/shared/hooks/use-is-desktop';
 import { cn } from '@/shared/lib/cn';
 
 import { useDatePicker } from './use-date-picker';
 
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'] as const;
-const LG_MEDIA_QUERY = '(min-width: 1024px)';
-
-const subscribeLg = (onStoreChange: () => void) => {
-  const mediaQuery = window.matchMedia(LG_MEDIA_QUERY);
-  mediaQuery.addEventListener('change', onStoreChange);
-  return () => mediaQuery.removeEventListener('change', onStoreChange);
-};
-
-const getLgSnapshot = () => window.matchMedia(LG_MEDIA_QUERY).matches;
-const getLgServerSnapshot = () => false;
-
-const useIsLg = () => useSyncExternalStore(subscribeLg, getLgSnapshot, getLgServerSnapshot);
 
 interface Props {
   value?: Date | null;
@@ -148,7 +137,7 @@ export const DatePicker = ({
   error = false,
   className,
 }: Props) => {
-  const isLg = useIsLg();
+  const isDesktop = useIsDesktop();
   const { open, handleOpenChange, handleSelect, goToPrevMonth, goToNextMonth, displayDate, monthLabel, weeks } =
     useDatePicker({ value, defaultValue, onChange });
 
@@ -159,7 +148,7 @@ export const DatePicker = ({
 
   // 모바일 바텀시트 열린 동안 배경 스크롤 잠금 (생성 모달 중첩 Dialog 대신 Popover 사용)
   useEffect(() => {
-    if (!open || isLg) {
+    if (!open || isDesktop) {
       return;
     }
     const previousOverflow = document.body.style.overflow;
@@ -167,7 +156,7 @@ export const DatePicker = ({
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, isLg]);
+  }, [open, isDesktop]);
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={handleRootOpenChange}>
@@ -184,7 +173,7 @@ export const DatePicker = ({
       {/* Radix Portal은 asChild로 자식을 단일 엘리먼트에 병합하므로, 오버레이와 Content를 같은 Portal에 형제로 두면
           모바일에서 팝오버가 열릴 때 React.Children.only 에러가 발생한다. Portal을 분리해 각각 단일 자식만 갖게 한다. */}
       <PopoverPrimitive.Portal>
-        {!isLg && open ? (
+        {!isDesktop && open ? (
           <div
             aria-hidden
             className="bg-black-75 fixed inset-0 z-[70]"
@@ -199,22 +188,22 @@ export const DatePicker = ({
         <PopoverPrimitive.Content
           side="bottom"
           align="start"
-          sideOffset={isLg ? 4 : 0}
-          avoidCollisions={isLg}
+          sideOffset={isDesktop ? 4 : 0}
+          avoidCollisions={isDesktop}
           onOpenAutoFocus={(event) => {
-            if (!isLg) {
+            if (!isDesktop) {
               event.preventDefault();
             }
           }}
           className={cn(
             'bg-surface-white z-[70] flex flex-col outline-none',
-            isLg
+            isDesktop
               ? 'w-90 max-w-[calc(100vw-32px)] rounded-2xl shadow-[0px_4px_16px_rgba(96,96,96,0.3)]'
               : // 생성 모달·상세 수정 모두에서 동작하는 모바일 바텀시트
                 'fixed inset-x-0 bottom-0 w-screen max-w-none translate-x-0 rounded-t-2xl shadow-[0px_4px_16px_rgba(96,96,96,0.3)] data-[state=open]:animate-none',
           )}
           style={
-            isLg
+            isDesktop
               ? undefined
               : {
                   // Floating UI transform을 무시하고 화면 하단에 고정
