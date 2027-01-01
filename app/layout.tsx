@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import localFont from 'next/font/local';
 import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 
@@ -19,6 +18,7 @@ import type { Metadata } from 'next';
 
 import { LayoutClient } from './layout-client';
 
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@/styles/globals.css';
 
 const siteUrl = getSiteOrigin();
@@ -54,12 +54,6 @@ export const metadata: Metadata = {
   },
 };
 
-const pretendard = localFont({
-  src: '../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
-  variable: '--font-pretendard',
-  display: 'swap',
-});
-
 const RootLayout = async ({ children }: { children: ReactNode }) => {
   const cookieStore = await cookies();
   const queryClient = getQueryClient();
@@ -70,7 +64,7 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
   });
 
   return (
-    <html lang="ko" className={pretendard.variable}>
+    <html lang="ko">
       <body className="bg-gray-0 flex min-h-screen flex-col text-gray-900 antialiased">
         <GoogleAnalytics />
         <QueryProvider>

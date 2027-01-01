@@ -1,5 +1,5 @@
 @theme {
-  --font-sans: var(--font-pretendard), sans-serif;
+  --font-sans: 'Pretendard Variable', sans-serif;
 
   /* Display */
   --text-display-base: 3.5rem;
