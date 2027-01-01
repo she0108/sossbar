@@ -1,0 +1,48 @@
+import type { NotificationItem as NotificationItemType } from '../notification.types';
+
+import { NotificationItem } from './notification-item';
+
+type NotificationPopoverContentProps = {
+  notifications: NotificationItemType[];
+  onMarkAllRead: () => void;
+  onSelectNotification: (notificationId: number) => void;
+};
+
+export const NotificationPopoverContent = ({
+  notifications,
+  onMarkAllRead,
+  onSelectNotification,
+}: NotificationPopoverContentProps) => {
+  const unreadCount = notifications.filter((item) => !item.isRead).length;
+
+  if (notifications.length === 0) {
+    return <p className="text-body-sm text-text-subtle px-6 py-12 text-center font-medium">새 알림이 없어요</p>;
+  }
+
+  return (
+    <>
+      <div className="hidden items-center justify-between px-4 pt-4 pb-3 lg:flex">
+        <p className="text-heading-xs text-text-basic leading-normal font-bold">알림</p>
+        {unreadCount > 0 ? (
+          <button
+            type="button"
+            onClick={onMarkAllRead}
+            className="text-detail-xs text-text-primary leading-normal font-medium hover:underline"
+          >
+            {unreadCount}건
+          </button>
+        ) : null}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain lg:max-h-[min(320px,60vh)] lg:flex-auto">
+        {notifications.map((notification) => (
+          <NotificationItem
+            key={notification.notificationId}
+            notification={notification}
+            onSelect={onSelectNotification}
+          />
+        ))}
+      </div>
+    </>
+  );
+};
