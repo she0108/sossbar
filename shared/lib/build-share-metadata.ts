@@ -6,9 +6,7 @@ import { getSiteOrigin } from './get-site-origin';
 
 export const SHARE_OG_IMAGE_PATH = '/Sossbar_logo.png';
 
-const resolveSiteOrigin = (): string => getSiteOrigin() || 'https://sossbar.com';
-
-export const buildShareOgImageUrl = (): string => `${resolveSiteOrigin()}${SHARE_OG_IMAGE_PATH}`;
+export const buildShareOgImageUrl = (): string => `${getSiteOrigin()}${SHARE_OG_IMAGE_PATH}`;
 
 interface BuildShareOgMetadataParams {
   description: string;
@@ -21,7 +19,7 @@ export const buildShareOgMetadata = ({
   path,
   title = PROFILE_SHARE_TITLE,
 }: BuildShareOgMetadataParams): Metadata => {
-  const origin = resolveSiteOrigin();
+  const origin = getSiteOrigin();
   const imageUrl = buildShareOgImageUrl();
   const pageUrl = `${origin}${path.startsWith('/') ? path : `/${path}`}`;
 

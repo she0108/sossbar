@@ -1,8 +1,6 @@
-import { apiRequest } from '@/shared/lib/api';
+import { API_ORIGIN, apiRequest } from '@/shared/lib/api';
 
 import type { DeleteAccountPayload, KakaoLoginResult, SignupPayload, SignupResponse } from './auth.types';
-
-const KAKAO_API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://api.sossbar.com';
 
 const createSignupFormData = ({
   name,
@@ -67,7 +65,7 @@ export const logout = async (): Promise<boolean> => {
 
 // 인가코드 → 세션 쿠키 교환. 실패 시 ok:false (route가 '/'로 리다이렉트)
 export const exchangeKakaoCode = async (code: string): Promise<KakaoLoginResult> => {
-  const res = await fetch(`${KAKAO_API_BASE}/api/v1/login/kakao?code=${encodeURIComponent(code)}`);
+  const res = await fetch(`${API_ORIGIN}/api/v1/login/kakao?code=${encodeURIComponent(code)}`);
   if (!res.ok) {
     return { ok: false, setCookieHeaders: [], accessTokenCookie: '' };
   }
@@ -78,7 +76,7 @@ export const exchangeKakaoCode = async (code: string): Promise<KakaoLoginResult>
 
 // 프로필 조회로 온보딩 필요 여부 판정. fetch 실패 = 온보딩 필요(true)
 export const fetchNeedsOnboarding = async (accessTokenCookie: string): Promise<boolean> => {
-  const res = await fetch(`${KAKAO_API_BASE}/api/v1/users/profile`, { headers: { Cookie: accessTokenCookie } });
+  const res = await fetch(`${API_ORIGIN}/api/v1/users/profile`, { headers: { Cookie: accessTokenCookie } });
   if (!res.ok) {
     return true;
   }
