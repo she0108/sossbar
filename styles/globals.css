@@ -9,11 +9,4 @@
     font-family: var(--font-sans);
     line-height: 1.5;
   }
-
-  /* 전체 화면 알림창이 열린 동안 뒤쪽 페이지 스크롤 방지 */
-  @media (width < 64rem) {
-    html:has(#notification-popover:popover-open) {
-      overflow: hidden;
-    }
-  }
 }
