@@ -3,16 +3,38 @@ import type { NotificationItem as NotificationItemType } from '../notification.t
 import { NotificationItem } from './notification-item';
 
 type NotificationPopoverContentProps = {
-  notifications: NotificationItemType[];
+  /** 아직 받지 못했으면 undefined */
+  notifications?: NotificationItemType[];
+  isError: boolean;
+  onRetry: () => void;
   onMarkAllRead: () => void;
   onSelectNotification: (notificationId: number) => void;
 };
 
 export const NotificationPopoverContent = ({
   notifications,
+  isError,
+  onRetry,
   onMarkAllRead,
   onSelectNotification,
 }: NotificationPopoverContentProps) => {
+  if (!notifications) {
+    return (
+      <div role="status" className="text-body-sm text-text-subtle px-6 py-12 text-center font-medium">
+        {isError ? (
+          <>
+            <p>알림을 불러오지 못했어요</p>
+            <button type="button" onClick={onRetry} className="text-text-primary mt-2 hover:underline">
+              다시 시도
+            </button>
+          </>
+        ) : (
+          <p>알림을 불러오는 중이에요</p>
+        )}
+      </div>
+    );
+  }
+
   const unreadCount = notifications.filter((item) => !item.isRead).length;
 
   if (notifications.length === 0) {

@@ -12,12 +12,14 @@ import {
 } from './notification.api';
 import { notificationKeys } from './notification.query-keys';
 
-export const useNotifications = () =>
+/** 알림창이 열려 있을 때만 목록을 요청한다. 열 때마다 최신 목록을 받도록 staleTime은 0으로 둔다. */
+export const useNotifications = (isOpen: boolean) =>
   useQuery({
     queryKey: notificationKeys.all,
     queryFn: fetchNotifications,
+    enabled: isOpen,
     throwOnError: false,
-    staleTime: 30_000,
+    staleTime: 0,
   });
 
 export const useUnreadCount = () =>

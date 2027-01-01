@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { XIcon } from '@/shared/assets/icons';
 import { cn } from '@/shared/lib/cn';
 
@@ -14,7 +16,8 @@ type NotificationBellProps = {
 };
 
 export const NotificationBell = ({ className }: NotificationBellProps) => {
-  const { data: notifications = [], refetch } = useNotifications();
+  const [isOpen, setIsOpen] = useState(false);
+  const { data: notifications, isError, refetch } = useNotifications(isOpen);
   const { data: unreadCount = 0 } = useUnreadCount();
   const { markAllRead, markRead } = useNotificationActions();
 
@@ -39,11 +42,7 @@ export const NotificationBell = ({ className }: NotificationBellProps) => {
         popover="auto"
         role="dialog"
         aria-label="알림"
-        onToggle={(event) => {
-          if (event.newState === 'open') {
-            refetch();
-          }
-        }}
+        onToggle={(event) => setIsOpen(event.newState === 'open')}
         className={cn(
           'bg-surface-white fixed flex-col overflow-hidden open:flex',
           // 모바일: 전체 화면
@@ -70,6 +69,8 @@ export const NotificationBell = ({ className }: NotificationBellProps) => {
         </div>
         <NotificationPopoverContent
           notifications={notifications}
+          isError={isError}
+          onRetry={() => refetch()}
           onMarkAllRead={() => markAllRead.mutate()}
           onSelectNotification={(notificationId) => markRead.mutate(notificationId)}
         />
