@@ -1,6 +1,7 @@
 import type { NotificationItem as NotificationItemType } from '../notification.types';
 
 import { NotificationItem } from './notification-item';
+import { NotificationListLoading } from './notification-list-loading';
 
 type NotificationPopoverContentProps = {
   /** 아직 받지 못했으면 undefined */
@@ -19,19 +20,15 @@ export const NotificationPopoverContent = ({
   onSelectNotification,
 }: NotificationPopoverContentProps) => {
   if (!notifications) {
-    return (
-      <div role="status" className="text-body-sm text-text-subtle px-6 py-12 text-center font-medium">
-        {isError ? (
-          <>
-            <p>알림을 불러오지 못했어요</p>
-            <button type="button" onClick={onRetry} className="text-text-primary mt-2 hover:underline">
-              다시 시도
-            </button>
-          </>
-        ) : (
-          <p>알림을 불러오는 중이에요</p>
-        )}
+    return isError ? (
+      <div role="alert" className="text-body-sm text-text-subtle px-6 py-12 text-center font-medium">
+        <p>알림을 불러오지 못했어요</p>
+        <button type="button" onClick={onRetry} className="text-text-primary mt-2 hover:underline">
+          다시 시도
+        </button>
       </div>
+    ) : (
+      <NotificationListLoading />
     );
   }
 
